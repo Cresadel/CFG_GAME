@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#06100b" />
+  <title>CFG Quest — Instructor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="host-page">
+  <div class="tech-bg" aria-hidden="true"><div class="grid-lines"></div><div class="circuit circuit-a"></div><div class="circuit circuit-b"></div><div class="scan-sweep"></div></div>
+
+  <main class="host-shell frame-glow">
+    <header class="host-topbar">
+      <a href="index.html" class="back-link">‹</a>
+      <div><strong>CFG QUEST</strong><span>INSTRUCTOR CONTROL</span></div>
+      <div class="host-live-state" id="hostConnection">CONNECTING LIVE SERVICE...</div>
+    </header>
+
+    <section id="hostSetup" class="host-setup">
+      <div class="host-hero-copy">
+        <div class="quest-logo mini-logo"><span class="logo-leaf">◆</span><div class="logo-cfg">CFG</div><div class="logo-quest">QUEST</div><div class="logo-tagline">CLASSROOM LIVE MODE</div></div>
+        <h1>Create one room. Everyone gets the same question.</h1>
+        <p>Define your own CFG, create the room, then share the 6-character code. You choose the countdown before each question, the answer timer, and the points per correct answer before creating the room.</p>
+      </div>
+      <div class="host-create-card panel-green">
+        <div class="panel-title">⚙ CREATE CLASS GAME</div>
+        <label>Instructor Name<input id="hostName" value="Instructor" maxlength="30" /></label>
+        <label>Number of Challenges <small class="field-note">(1–20)</small><input id="challengeCount" type="number" min="1" max="20" value="20" /></label>
+        <div class="host-cfg-builder">
+          <div class="host-cfg-title">YOUR CONTEXT-FREE GRAMMAR</div>
+          <label>Non-Terminals <small class="field-note">comma-separated</small><input id="hostNonTerminals" value="S" placeholder="S,A,B" /></label>
+          <label>Terminals <small class="field-note">comma-separated</small><input id="hostTerminals" value="a,b" placeholder="a,b,c" /></label>
+          <label>Starting Symbol<input id="hostStartSymbol" value="S" placeholder="S" /></label>
+          <label>Production Rules <small class="field-note">one rule per line or use ;</small><textarea id="hostProductions" rows="4" placeholder="S -> a S b | a b">S → aSb | ab</textarea></label>
+          <small class="host-cfg-hint">Use spaces between multi-character symbols, for example: E → E + T | T.</small>
+        </div>
+        <label class="host-setting-row"><span>⏳</span><div><b>Before-Question Countdown</b><small>seconds before each question (1–60)</small></div><input id="preQuestionSeconds" type="number" min="1" max="60" value="10" inputmode="numeric" /></label>
+        <label class="host-setting-row"><span>⏱</span><div><b>Question Timer</b><small>seconds to answer (5–120)</small></div><input id="questionSeconds" type="number" min="5" max="120" value="15" inputmode="numeric" /></label>
+        <label class="host-setting-row"><span>★</span><div><b>Points per Correct Answer</b><small>points awarded (1–100)</small></div><input id="pointsPerCorrect" type="number" min="1" max="100" value="5" inputmode="numeric" /></label>
+        <label class="host-play-setting"><input id="hostPlays" type="checkbox" checked /><span class="host-play-check">✓</span><div class="host-play-copy"><b>Instructor Plays Too</b><small>Answer the same questions and appear on the live leaderboard with the students.</small></div></label>
+        <label class="host-setting-row"><span>👥</span><div><b>Maximum Players</b><small>student slots for this room (1–40); the instructor does not use a student slot</small></div><input id="maxPlayers" type="number" min="1" max="40" value="40" inputmode="numeric" /></label>
+        <button class="neon-btn host-create-btn" id="createRoom" type="button">CREATE GAME ROOM</button>
+        <p id="hostSetupError" class="form-error host-error" aria-live="polite"></p>
+        <div class="peer-room-note">
+          <b>NO FIREBASE SETUP NEEDED</b>
+          <p>This version creates the classroom through a peer-to-peer live connection. Keep this instructor page open while students are playing.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="hostDashboard" class="host-dashboard hidden">
+      <div class="host-code-strip panel-green">
+        <div><small>GAME CODE</small><b id="hostRoomCode">------</b></div>
+        <div class="share-box"><small>STUDENT LINK</small><input id="shareLink" readonly /><em class="share-note">Keep this instructor tab open during the game.</em></div>
+        <button class="outline-btn" id="copyCode" type="button">COPY CODE</button>
+        <button class="outline-btn" id="copyLink" type="button">COPY LINK</button>
+        <button class="neon-btn" id="startGame" type="button">START GAME</button>
+        <button class="outline-btn danger-outline" id="endGame" type="button">END</button>
+      </div>
+
+      <div class="host-grid">
+        <section class="host-question panel-green">
+          <div class="question-meta"><div class="mini-title">LIVE QUESTION</div><span id="hostStateChip" class="sync-chip">LOBBY</span></div>
+          <div class="host-question-number" id="hostQuestionNumber">Waiting to start</div>
+          <div class="host-string" id="hostQuestionString">—</div>
+          <div class="host-answer-key" id="hostAnswerKey">Answer appears after the round.</div><div class="host-answer-explanation hidden" id="hostAnswerExplanation"></div>
+          <div id="hostPlayControls" class="host-play-controls hidden">
+            <div class="host-play-head"><span>🎮 YOUR ANSWER</span><b id="hostPlayerScore">0 PTS</b></div>
+            <div class="host-play-buttons">
+              <button id="hostGuessValid" class="host-guess-btn" data-host-guess="valid" type="button">✓ VALID</button>
+              <button id="hostGuessInvalid" class="host-guess-btn" data-host-guess="invalid" type="button">× INVALID</button>
+            </div>
+            <button id="hostSubmitAnswer" class="neon-btn host-submit-answer" type="button" disabled>SUBMIT MY ANSWER ▶</button>
+            <small id="hostPlayStatus">Choose VALID or INVALID before the timer ends.</small>
+          </div>
+          <div class="host-timer-wrap"><div class="host-timer"><span>TIME</span><b id="hostTimer">00:10</b></div><div class="timer-track"><div id="hostTimerBar" class="timer-bar"></div></div></div>
+          <div class="host-response-stat"><span id="hostAnswered">0 / 0 answered</span><span id="hostReady">0 ready</span></div>
+          <button class="outline-btn host-next-btn" id="nextQuestion" type="button" disabled>NEXT QUESTION</button>
+        </section>
+
+        <section class="host-leaderboard panel-green">
+          <div class="panel-title">🏆 LIVE LEADERBOARD</div>
+          <div class="leaderboard-head host-lb-head"><span>RANK</span><span>PLAYER</span><span>SCORE</span><span>✓</span><span>AVG</span></div>
+          <div id="hostLeaderboard" class="host-ranking"><div class="rank-placeholder">Leaderboard appears after Question 1.</div></div>
+        </section>
+
+        <aside class="host-roster panel-green">
+          <div class="panel-title">👥 PLAYERS <span id="playerTotal">0/40</span></div>
+          <div id="hostRoster" class="roster-list"><div class="rank-placeholder">Waiting for students...</div></div>
+        </aside>
+      </div>
+
+      <div class="host-grammar-strip panel-green"><div class="mini-title">{} ROOM GRAMMAR</div><pre id="hostGrammarSummary"></pre></div>
+
+      <div class="host-summary-row">
+        <div class="metric-card panel-green"><small>TOP SCORE</small><b id="topScore">0</b><span id="topPlayer">—</span></div>
+        <div class="metric-card panel-green"><small>BEST ACCURACY</small><b id="bestAccuracy">0%</b><span id="accuracyPlayer">—</span></div>
+        <div class="metric-card panel-green"><small>FASTEST AVG</small><b id="fastestAvg">—</b><span id="fastestPlayer">—</span></div>
+        <div class="host-robot-card panel-green"><img src="robot.png" alt="CFG Quest robot mascot"><div><b>CLASSROOM LIVE</b><span id="hostRoomRules">Instructor controls the ready countdown, answer timer, points, and next round.</span></div></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="roomShareModal" class="room-share-modal hidden" role="dialog" aria-modal="true" aria-labelledby="roomShareTitle">
+    <div class="room-share-backdrop" data-close-share></div>
+    <section class="room-share-card panel-green">
+      <button class="room-share-close" id="closeRoomShare" type="button" aria-label="Close share room dialog">×</button>
+      <div class="room-share-kicker">● ROOM CREATED</div>
+      <h2 id="roomShareTitle">Share this game with your students</h2>
+      <p class="room-share-subtitle">Students can enter the game code below. The code is shown first so you can verify it before copying.</p>
+
+      <div class="room-code-preview">
+        <small>GAME CODE</small>
+        <strong id="roomShareCode">------</strong>
+        <span>6-character classroom code</span>
+      </div>
+
+      <div class="room-link-preview">
+        <div class="room-link-label"><small>STUDENT LINK</small><span id="roomLinkMode" class="room-link-mode">SHAREABLE</span></div>
+        <div id="roomShareLink" class="room-link-value">—</div>
+        <p id="roomLinkHint" class="room-link-hint">Students can click this link or type the game code manually.</p>
+      </div>
+
+      <div class="room-share-actions">
+        <button class="neon-btn" id="confirmCopyCode" type="button">COPY GAME CODE</button>
+        <button class="outline-btn" id="confirmCopyLink" type="button">COPY STUDENT LINK</button>
+        <button class="outline-btn" id="continueToLobby" type="button">CONTINUE TO LOBBY</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js'"></script>
+  <script src="shared.js"></script>
+  <script src="host.js"></script>
+</body>
+</html>

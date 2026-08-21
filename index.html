@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#06100b" />
+  <title>CFG Quest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="home-page">
+  <div class="tech-bg" aria-hidden="true"><div class="grid-lines"></div><div class="circuit circuit-a"></div><div class="circuit circuit-b"></div><div class="hex-ring"></div><div class="scan-sweep"></div></div>
+
+  <main class="home-board frame-glow">
+    <section class="home-main">
+      <div class="quest-logo" aria-label="CFG Quest">
+        <span class="logo-leaf">◆</span>
+        <div class="logo-cfg">CFG</div>
+        <div class="logo-quest">QUEST</div>
+        <div class="logo-tagline">GRAMMAR. PARSE. CONQUER.</div>
+      </div>
+
+      <form id="playerForm" class="name-panel">
+        <div class="join-heading"><span class="live-dot"></span> JOIN CLASS GAME</div>
+        <label for="playerName">Enter Your Name</label>
+        <div class="home-input-wrap"><span class="user-glyph">♟</span><input id="playerName" maxlength="24" autocomplete="nickname" placeholder="Type your name..." required /></div>
+        <label class="code-label" for="roomCode">Game Code</label>
+        <div class="home-input-wrap code-input-wrap"><span class="user-glyph">#</span><input id="roomCode" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="6-CHARACTER CODE" /></div>
+        <button class="neon-btn large" type="submit"><span>JOIN QUEST</span><span class="arrow">›</span></button>
+        <div class="home-actions-row">
+          <button class="outline-btn home-secondary" id="practiceBtn" type="button">PRACTICE SOLO</button>
+          <a class="outline-btn home-secondary link-button" href="host.html">INSTRUCTOR</a>
+        </div>
+        <p class="form-error" id="nameError" role="alert"></p>
+        <p class="live-status" id="liveStatus"></p>
+      </form>
+    </section>
+
+    <aside class="home-leaderboard panel-green">
+      <div class="panel-title"><span>🏆</span> SOLO LEADERBOARD</div>
+      <div id="leaderboard" class="leaderboard-list"></div>
+      <div class="leaderboard-cap">solo practice scores are saved on this device</div>
+    </aside>
+
+    <section class="home-features">
+      <article class="feature-card"><div class="feature-icon code-icon">{✦}</div><div><h3>BUILD GRAMMAR</h3><p>Create your CFG<br>G = {N, T, P, S}</p></div></article>
+      <article class="feature-card"><div class="feature-icon checks-icon"><span>✓</span><span>×</span><span>✓</span><span>×</span></div><div><h3>LIVE CHALLENGES</h3><p>Up to 20 shared questions<br>Host-set ready + answer timers</p></div></article>
+      <article class="feature-card"><div class="feature-icon tree-icon">♧</div><div><h3>PARSE TREE</h3><p>Correct CFG tree<br>with visible derivation</p></div></article>
+    </section>
+  </main>
+
+  <button class="help-fab" id="howBtn" type="button" aria-label="How to play">?</button>
+  <dialog id="howDialog" class="how-dialog">
+    <button class="modal-close" id="closeHow" aria-label="Close">×</button>
+    <h2>📖 HOW TO PLAY</h2>
+    <div class="how-grid">
+      <article><div class="how-icon">#</div><span>1</span><h3>JOIN ROOM</h3><p>Enter your name and the code or open the instructor's shared link.</p></article>
+      <article><div class="how-icon">{✦}</div><span>2</span><h3>INSTRUCTOR CFG</h3><p>The instructor can define N, T, P, and S for the classroom game.</p></article>
+      <article><div class="how-icon">⏱</div><span>3</span><h3>READY + ANSWER TIMER</h3><p>Every classroom question uses the ready countdown and answer timer selected by the instructor.</p></article>
+      <article><div class="how-icon">🏆</div><span>4</span><h3>LIVE RANKING</h3><p>Correct answers earn 5 points. After every round, the answer and live ranking are revealed.</p></article>
+    </div>
+    <button class="neon-btn modal-play" id="howPlay" type="button">GOT IT, LET'S PLAY!</button>
+  </dialog>
+
+  <dialog id="soloDialog" class="solo-dialog">
+    <button class="modal-close" id="closeSoloDialog" aria-label="Close">×</button>
+    <div class="solo-dialog-kicker">PRACTICE SOLO</div>
+    <h2>SET UP YOUR PRACTICE</h2>
+    <p>Choose how many CFG questions you want to answer. Your score will still appear on the solo leaderboard.</p>
+    <label for="soloPlayerName">Player Name <small>shown on leaderboard</small></label>
+    <input id="soloPlayerName" maxlength="24" autocomplete="nickname" placeholder="Type your name..." />
+    <label for="soloItemCount">Number of Questions <small>1 to 20 items</small></label>
+    <div class="solo-count-row">
+      <input id="soloItemCount" type="number" min="1" max="20" step="1" value="10" inputmode="numeric" />
+      <div class="solo-count-presets" aria-label="Quick item choices">
+        <button type="button" data-solo-count="5">5</button>
+        <button type="button" data-solo-count="10" class="active">10</button>
+        <button type="button" data-solo-count="15">15</button>
+        <button type="button" data-solo-count="20">20</button>
+      </div>
+    </div>
+    <p id="soloSetupError" class="form-error solo-error" role="alert"></p>
+    <button class="neon-btn solo-start-btn" id="startSoloBtn" type="button">START PRACTICE <span>▶</span></button>
+  </dialog>
+
+  <div id="toast" class="toast"></div>
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js'"></script>
+  <script src="shared.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

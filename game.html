@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#06100b" />
+  <title>CFG Quest — Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="game-page">
+  <div class="tech-bg" aria-hidden="true"><div class="grid-lines"></div><div class="circuit circuit-a"></div><div class="circuit circuit-b"></div><div class="scan-sweep"></div></div>
+
+  <div class="game-frame frame-glow">
+    <aside class="game-sidebar">
+      <button class="side-brand" id="sideHome" aria-label="Home">{}</button>
+      <nav>
+        <button class="side-nav active" data-view="grammarView"><span>{}</span><small>Grammar</small></button>
+        <button class="side-nav locked" data-view="stringsView"><span>⚔</span><small>Challenge</small></button>
+        <button class="side-nav locked" data-view="treeView"><span>♧</span><small>Parse Tree</small></button>
+        <button class="side-nav" data-view="leaderboardView"><span>🏆</span><small>Leaderboard</small></button>
+      </nav>
+      <button class="side-settings" id="soundToggle" aria-label="Toggle sound">🔊</button>
+      <button class="side-settings" id="openHow" aria-label="How to Play">⚙</button>
+    </aside>
+
+    <section class="game-content">
+      <header class="topbar">
+        <div class="top-left"><button class="back-btn" id="backHome">‹</button><strong>CFG QUEST</strong><span id="roomBadge" class="room-badge hidden">ROOM ------</span></div>
+        <div class="top-stats">
+          <div><small id="timerLabel">⏱ READY TIMER</small><b id="timerDisplay">00:10</b></div>
+          <div><small>SCORE</small><b id="scoreDisplay">0</b></div>
+          <div><small>LEVEL</small><b id="levelDisplay">1 / 20</b></div>
+        </div>
+        <button class="home-btn" id="homeBtn">⌂ HOME</button>
+      </header>
+
+      <main class="view-stack">
+        <section id="grammarView" class="game-view active-view grammar-view">
+          <div class="view-title"><span class="accent-kicker">BUILD YOUR GRAMMAR</span><p>Define your Context-Free Grammar. In classroom mode, the instructor CFG will load here automatically.</p></div>
+          <div id="liveModeNotice" class="live-mode-notice hidden"><span class="live-dot"></span><b>CLASSROOM MODE</b><span id="liveModeText">Connecting and loading the instructor CFG...</span></div>
+          <div class="grammar-cards">
+            <label class="grammar-field"><b>N</b><small>Non Terminals</small><input id="nonTerminal" value="S" /><em>e.g. S,A,B</em></label>
+            <label class="grammar-field"><b>T</b><small>Terminals</small><input id="terminal" value="a,b" /><em>e.g. a,b,c</em></label>
+            <label class="grammar-field production-field"><b>P</b><small>Productions</small><input id="production" value="S → aSb | ab" /><em>Use | for alternatives; use ; or separate lines for more rules</em></label>
+            <label class="grammar-field"><b>S</b><small>Start Symbol</small><input id="startSymbol" value="S" /><em>e.g. S</em></label>
+          </div>
+          <div class="grammar-bottom">
+            <div class="grammar-preview panel-green"><div class="mini-title">↪ GRAMMAR PREVIEW</div><pre id="grammarPreview">G = { N, T, P, S }
+N = { S }
+T = { a, b }
+P = { S → aSb | ab }
+S = { S }</pre></div>
+            <div class="valid-grammar panel-green" id="grammarStatus"><div class="big-check">✓</div><div><h3>VALID GRAMMAR</h3><p>Your grammar is valid.<br>Great job!</p></div><button class="neon-btn" id="saveGrammar" type="button">SAVE &amp; CONTINUE <span>→</span></button></div>
+          </div>
+          <p id="grammarFeedback" class="inline-feedback"></p>
+          <div id="readyPanel" class="waiting-panel panel-green hidden"><div class="waiting-pulse"></div><div><h3>READY FOR THE LIVE ROUND</h3><p>Waiting for the instructor to start. The instructor chooses the ready countdown and answer timer for the room.</p></div></div>
+        </section>
+
+        <section id="stringsView" class="game-view strings-view">
+          <aside class="grammar-summary panel-green">
+            <div class="mini-title">{} GRAMMAR</div>
+            <p><b>G = {N, T, P, S}</b></p><p><b>N (Non Terminals)</b><span>{ S }</span></p><p><b>T (Terminals)</b><span>{ a, b }</span></p><p><b>P (Productions)</b><span>S → aSb | ab</span></p><p><b>S (Start Symbol)</b><span>S</span></p>
+          </aside>
+
+          <div class="string-workspace">
+            <div class="question-meta"><div class="mini-title">CHECK THE STRING</div><span id="questionSync" class="sync-chip">SYNCHRONIZED</span></div>
+            <div class="string-entry-row"><input id="challengeString" readonly value="ab" /><button class="neon-btn check-main" id="revealCheck" type="button">◉ SUBMIT <span>▶</span></button></div>
+            <div class="guess-row" id="guessRow"><button class="guess-btn" data-guess="valid">✓ VALID</button><button class="guess-btn" data-guess="invalid">× INVALID</button></div>
+            <div class="timer-track"><div id="timerBar" class="timer-bar"></div></div>
+
+            <div id="waitingQuestion" class="question-wait panel-green hidden"><div class="waiting-pulse"></div><div><h3>WAITING FOR INSTRUCTOR</h3><p>The next shared question will appear here.</p></div></div>
+
+            <div id="stringResult" class="string-result panel-green hidden">
+              <div class="result-icon">✓</div>
+              <div class="result-copy">
+                <h2>VALID STRING!</h2>
+                <p class="classification-line">The string <strong>"ab"</strong> is generated by the grammar.</p>
+                <p id="answerFeedback" class="answer-feedback">Correct answer.</p>
+                <div id="answerExplanation" class="answer-explanation" aria-live="polite"></div>
+                <p id="answerLockNote" class="answer-lock-note">🔒 Answer locked — this question cannot be retried.</p>
+              </div>
+              <div class="result-actions"><button class="neon-btn" id="goTree" type="button">♧ GENERATE PARSE TREE <span>▶</span></button><button class="outline-btn" id="viewDerivationFromResult" type="button">VIEW DERIVATION</button></div>
+            </div>
+
+            <div class="samples panel-green"><div class="mini-title">CHALLENGE PROGRESS</div><div id="sampleChips" class="sample-chips"></div></div>
+          </div>
+
+          <aside class="history-panel panel-green live-rank-panel">
+            <div class="mini-title" id="sideLeaderboardTitle">🏆 LEADERBOARD</div>
+            <div id="liveLeaderboard" class="live-ranking"><div class="rank-placeholder">Ranking appears after Question 1.</div></div>
+            <div class="rank-footer"><span id="answeredCount">0 answered</span><span id="leaderboardModeHint">Max 40 players</span></div>
+          </aside>
+        </section>
+
+        <section id="treeView" class="game-view tree-view">
+          <div class="tree-topline"><div></div><div><h2>PARSE TREE</h2><p>For string: <code id="treeStringLabel">aabb</code></p></div><button class="close-tree" id="backToStrings">×</button></div>
+          <div class="tree-layout">
+            <div class="tree-canvas panel-green"><svg id="treeSvg" viewBox="0 0 1100 560" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Parse tree"></svg></div>
+            <aside class="derivation-box panel-green"><div class="mini-title">DERIVATION STEPS</div><ol id="derivationSteps"></ol><button class="outline-btn" id="exportTree" type="button">EXPORT TREE <span>⇩</span></button><button class="neon-btn finish-tree" id="treeBackBtn" type="button">EXIT PARSE TREE <span>›</span></button></aside>
+          </div>
+        </section>
+
+        <section id="leaderboardView" class="game-view leaderboard-view">
+          <div class="leaderboard-page panel-green"><h2>🏆 LIVE LEADERBOARD</h2><p class="muted-copy" id="leaderboardCaption">Scores update live as participants submit answers.</p><div class="leaderboard-head"><span>RANK</span><span>PLAYER</span><span>SCORE</span><span>Q</span></div><div id="gameLeaderboard" class="leaderboard-table"></div></div>
+        </section>
+
+        <section id="completeView" class="game-view complete-view">
+          <div class="complete-card panel-green">
+            <div class="complete-left"><div class="complete-heading"><span class="trophy">🏆</span><div><h1>QUEST COMPLETE!</h1><h3>Great job, <span id="completeName">Player</span>!</h3><p>You completed <span id="completeCount">20/20</span> challenges.</p></div></div><div class="score-grid"><div><small>SCORE</small><b id="finalScore">0</b></div><div><small>ACCURACY</small><b id="finalAccuracy">0%</b></div><div><small>CORRECT</small><b id="finalCorrect">0</b></div></div><button class="neon-btn view-leaderboard-btn" id="openLeaderboardAfter" type="button">VIEW LEADERBOARD 🏆</button></div>
+            <img class="robot" src="robot.png" alt="Matcha green CFG Quest robot mascot" />
+            <div class="complete-board panel-green"><div class="board-tabs"><span class="active">CLASS LEADERBOARD</span><span>RESULTS</span></div><div id="completeLeaderboard" class="leaderboard-table compact-table"></div></div>
+          </div>
+        </section>
+      </main>
+    </section>
+  </div>
+
+  <div id="leaderboardFlash" class="leaderboard-flash hidden"><div class="flash-head"><span>🏆 LIVE RANKING</span><small>After this question</small></div><div id="flashRanking"></div></div>
+
+  <div id="countdownOverlay" class="countdown-overlay hidden" aria-hidden="true">
+    <div class="countdown-overlay-panel panel-green">
+      <div class="countdown-kicker">GET READY</div>
+      <div id="countdownRoundLabel" class="countdown-round">QUESTION 1</div>
+      <div id="countdownNumber" class="countdown-number">10</div>
+      <p id="countdownOverlayCopy" class="countdown-copy">The next question will appear when the countdown reaches zero.</p>
+    </div>
+  </div>
+
+  <dialog id="howDialog" class="how-dialog"><button class="modal-close" id="closeHow" aria-label="Close">×</button><h2>📖 HOW TO PLAY</h2><div class="how-grid"><article><div class="how-icon">{✦}</div><span>1</span><h3>ROOM CFG</h3><p>The instructor defines the non-terminals, terminals, start symbol, and production rules.</p></article><article><div class="how-icon">⏱</div><span>2</span><h3>READY + ANSWER TIMER</h3><p>In classroom mode, the instructor chooses both the ready countdown before each question and the time allowed to answer.</p></article><article><div class="how-icon">♧</div><span>3</span><h3>PARSE TREE</h3><p>Valid strings can be previewed with no timer. Use Exit Parse Tree when finished.</p></article><article><div class="how-icon">🏆</div><span>4</span><h3>ROOM SCORING</h3><p>In classroom mode, the instructor chooses the points per correct answer and controls when the next round begins.</p></article></div><button class="neon-btn modal-play" id="howPlay" type="button">GOT IT, LET'S PLAY!</button></dialog>
+  <div id="toast" class="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js'"></script>
+  <script src="shared.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
